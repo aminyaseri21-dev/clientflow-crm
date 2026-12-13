@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Customer {
+  company   String
+  createdAt DateTime @default(dbgenerated("(now(3))"))
+  email     String   @unique
+  id        String   @id @default(uuid())
+  name      String
+  phone     String
+  status    String   @default("Active")
+  updatedAt DateTime @updatedAt
+
+  @@map("customer")
+}
+
+model prisma_ledger {
+  id                       BigInt   @id @default(autoincrement())
+  created_at               DateTime @default(dbgenerated("(now(3))"))
+  space                    String
+  migration_name           String   @db.Text
+  migration_hash           String
+  origin_core_hash         String?
+  origin_profile_hash      String?
+  destination_core_hash    String
+  destination_profile_hash String?
+  contract_json_before     String?  @db.LongText
+  contract_json_after      String?  @db.LongText
+  operations               String   @db.LongText
+
+  @@map("_prisma_ledger")
+}
+
+model prisma_marker {
+  space             String   @id @default("app")
+  core_hash         String
+  profile_hash      String
+  contract_json     String?  @db.LongText
+  canonical_version Int?
+  updated_at        DateTime @default(dbgenerated("(now(3))"))
+  app_tag           String?  @db.Text
+  meta              String   @default(dbgenerated("(_utf8mb4\\'{}\\')")) @db.Text
+  invariants        String   @default(dbgenerated("(_utf8mb4\\'[]\\')")) @db.Text
+
+  @@map("_prisma_marker")
+}
